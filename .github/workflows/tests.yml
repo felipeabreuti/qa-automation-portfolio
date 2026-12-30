@@ -10,6 +10,11 @@ on:
         type: choice
         options: [smoke, load]
         default: smoke
+      ai_eval_mode:
+        description: Modo das avaliações das skills de IA
+        type: choice
+        options: [recorded, live]
+        default: recorded
 
 permissions:
   contents: read
@@ -132,3 +137,29 @@ jobs:
         with:
           name: load-k6-report-${{ env.PROFILE }}
           path: tests-load/evidence/summary-${{ env.PROFILE }}.*
+
+  ai-skills:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ai-qa-skills
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ai-qa-skills/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Sem chave: valida as saídas gravadas. Com live, chama o modelo e consome créditos da API
+      - name: Run skill evals
+        env:
+          EVAL_MODE: ${{ inputs.ai_eval_mode || 'recorded' }}
+          ANTHROPIC_API_KEY: ${{ inputs.ai_eval_mode == 'live' && secrets.ANTHROPIC_API_KEY || '' }}
+        run: pytest
