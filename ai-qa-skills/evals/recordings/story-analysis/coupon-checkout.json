@@ -1,0 +1,59 @@
+{
+  "source": "hand-written example, replace with a live run (EVAL_MODE=live RECORD=1)",
+  "recorded_at": "2026-12-30",
+  "prompt_sha": "4b08fb092da5",
+  "output": {
+    "risks": [
+      {
+        "description": "The $50.00 minimum is checked with > instead of >=, so a subtotal of exactly $50.00 is rejected.",
+        "related_criteria": [
+          "AC3"
+        ],
+        "severity": "high"
+      },
+      {
+        "description": "The customer applies the coupon and then removes items, so the subtotal drops below the minimum but the discount stays.",
+        "related_criteria": [
+          "AC1",
+          "AC3"
+        ],
+        "severity": "high"
+      },
+      {
+        "description": "The percentage is calculated on subtotal plus shipping instead of the subtotal only.",
+        "related_criteria": [
+          "AC1"
+        ],
+        "severity": "medium"
+      },
+      {
+        "description": "Applying a second coupon adds both discounts instead of replacing the first one.",
+        "related_criteria": [
+          "AC4"
+        ],
+        "severity": "medium"
+      },
+      {
+        "description": "After removing the coupon the total is recalculated from a cached value and does not match the original total.",
+        "related_criteria": [
+          "AC5"
+        ],
+        "severity": "low"
+      }
+    ],
+    "questions": [
+      {
+        "question": "Are coupon codes case-sensitive?",
+        "why_it_matters": "A customer typing the code in lowercase may get 'Invalid coupon' for a valid code."
+      },
+      {
+        "question": "How is the discount rounded when the percentage gives more than two decimal places?",
+        "why_it_matters": "Without a rule, the total shown at checkout and the amount charged can differ by one cent."
+      },
+      {
+        "question": "Is the coupon still applied if the customer leaves checkout and comes back later?",
+        "why_it_matters": "It defines whether the coupon state is kept in the cart or only on the page."
+      }
+    ]
+  }
+}

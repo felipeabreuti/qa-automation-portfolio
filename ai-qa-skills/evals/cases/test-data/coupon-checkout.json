@@ -1,0 +1,43 @@
+{
+  "description": "Data for the coupon scenarios. Needs the scenarios from the test design skill.",
+  "input": {
+    "story": {
+      "title": "Apply a discount coupon at checkout",
+      "as_a": "customer of an online bookstore",
+      "i_want": "to apply a discount coupon on the checkout page",
+      "so_that": "I pay less for my order",
+      "acceptance_criteria": [
+        {
+          "id": "AC1",
+          "text": "A valid coupon applies its percentage discount to the order subtotal and the new total is shown."
+        },
+        {
+          "id": "AC2",
+          "text": "An expired or unknown coupon shows the message 'Invalid coupon' and the total does not change."
+        },
+        {
+          "id": "AC3",
+          "text": "A coupon can only be applied when the subtotal is $50.00 or more."
+        },
+        {
+          "id": "AC4",
+          "text": "Only one coupon per order. Applying a new coupon replaces the previous one."
+        },
+        {
+          "id": "AC5",
+          "text": "The customer can remove the coupon before paying and the total goes back to the original value."
+        }
+      ],
+      "notes": "The discount does not apply to shipping."
+    },
+    "scenarios_from": "evals/recordings/test-design/coupon-checkout.json"
+  },
+  "expected": {
+    "boundary_values": [
+      "49.99",
+      "50.00",
+      "50.01"
+    ],
+    "fake_data_only": true
+  }
+}

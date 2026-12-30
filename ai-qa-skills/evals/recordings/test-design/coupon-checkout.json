@@ -1,0 +1,101 @@
+{
+  "source": "hand-written example, replace with a live run (EVAL_MODE=live RECORD=1)",
+  "recorded_at": "2026-12-30",
+  "prompt_sha": "9b3ce740dad4",
+  "output": {
+    "scenarios": [
+      {
+        "id": "TC01",
+        "title": "Valid coupon applies the discount to the subtotal",
+        "type": "positive",
+        "covers": [
+          "AC1"
+        ],
+        "steps": [
+          "Add books to the cart with a subtotal of $80.00",
+          "Go to checkout",
+          "Apply the 10% coupon"
+        ],
+        "expected_result": "Discount of $8.00 is shown and the total is the subtotal minus $8.00 plus shipping."
+      },
+      {
+        "id": "TC02",
+        "title": "Expired coupon is rejected",
+        "type": "negative",
+        "covers": [
+          "AC2"
+        ],
+        "steps": [
+          "Go to checkout with a subtotal of $80.00",
+          "Apply an expired coupon"
+        ],
+        "expected_result": "Message 'Invalid coupon' is shown and the total does not change."
+      },
+      {
+        "id": "TC03",
+        "title": "Unknown coupon is rejected",
+        "type": "negative",
+        "covers": [
+          "AC2"
+        ],
+        "steps": [
+          "Go to checkout with a subtotal of $80.00",
+          "Apply a code that does not exist"
+        ],
+        "expected_result": "Message 'Invalid coupon' is shown and the total does not change."
+      },
+      {
+        "id": "TC04",
+        "title": "Coupon is accepted with a subtotal of exactly $50.00",
+        "type": "boundary",
+        "covers": [
+          "AC3"
+        ],
+        "steps": [
+          "Add books to the cart with a subtotal of $50.00",
+          "Apply a valid coupon"
+        ],
+        "expected_result": "The coupon is applied and the discount is shown."
+      },
+      {
+        "id": "TC05",
+        "title": "Coupon is refused with a subtotal of $49.99",
+        "type": "boundary",
+        "covers": [
+          "AC3"
+        ],
+        "steps": [
+          "Add books to the cart with a subtotal of $49.99",
+          "Apply a valid coupon"
+        ],
+        "expected_result": "The coupon is not applied and the total does not change."
+      },
+      {
+        "id": "TC06",
+        "title": "A second coupon replaces the first one",
+        "type": "positive",
+        "covers": [
+          "AC4"
+        ],
+        "steps": [
+          "Apply a 10% coupon",
+          "Apply a 15% coupon"
+        ],
+        "expected_result": "Only the 15% discount is shown in the order summary."
+      },
+      {
+        "id": "TC07",
+        "title": "Removing the coupon restores the original total",
+        "type": "positive",
+        "covers": [
+          "AC5"
+        ],
+        "steps": [
+          "Apply a valid coupon",
+          "Remove the coupon"
+        ],
+        "expected_result": "No discount is shown and the total is back to the original value."
+      }
+    ]
+  }
+}
