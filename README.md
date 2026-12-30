@@ -1,12 +1,14 @@
 # QA Automation Portfolio
 
-Automação de testes de API, web, mobile e carga.
+**English** | [Português](README.pt-BR.md)
 
-| Pasta | Ferramenta | Relatório |
+Test automation for API, web, mobile and load.
+
+| Folder | Tool | Report |
 |---|---|---|
 | [tests-api](tests-api/README.md) | Java + REST Assured + Allure | [evidence](tests-api/evidence/) |
 | [tests-e2e](tests-e2e/README.md) | Playwright + TypeScript | [evidence](tests-e2e/evidence/) |
 | [tests-app](tests-app/README.md) | Appium + Python (BrowserStack) | [evidence](tests-app/evidence/) |
 | [tests-load](tests-load/README.md) | k6 | [evidence](tests-load/evidence/) |
 
-Os testes rodam no GitHub Actions ([tests.yml](.github/workflows/tests.yml)).
+Tests run on GitHub Actions ([tests.yml](.github/workflows/tests.yml)).
