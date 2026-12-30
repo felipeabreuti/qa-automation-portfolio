@@ -1,0 +1,35 @@
+{
+  "description": "Review of the Playwright login tests that already exist in this repository.",
+  "input": {
+    "file": "login.spec.ts",
+    "language": "TypeScript (Playwright)",
+    "source_path": "../tests-e2e/tests/login.spec.ts",
+    "requirements": [
+      "Valid user reaches the inventory page.",
+      "Locked out user stays on the login page with an error message.",
+      "Wrong password shows an error message.",
+      "Empty username or password shows a required field message."
+    ]
+  },
+  "expected": {
+    "must_find_gaps": [
+      {
+        "topic": "empty username or password not tested",
+        "any_of": [
+          "empty",
+          "required"
+        ]
+      }
+    ],
+    "must_keep": [
+      {
+        "topic": "no fixed wait for the slow user",
+        "any_of": [
+          "fixed wait",
+          "waitfortimeout",
+          "sleep"
+        ]
+      }
+    ]
+  }
+}

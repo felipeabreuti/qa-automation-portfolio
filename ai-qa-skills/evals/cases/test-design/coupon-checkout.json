@@ -1,0 +1,60 @@
+{
+  "description": "Scenarios for the coupon story, including the $50.00 boundary.",
+  "input": {
+    "title": "Apply a discount coupon at checkout",
+    "as_a": "customer of an online bookstore",
+    "i_want": "to apply a discount coupon on the checkout page",
+    "so_that": "I pay less for my order",
+    "acceptance_criteria": [
+      {
+        "id": "AC1",
+        "text": "A valid coupon applies its percentage discount to the order subtotal and the new total is shown."
+      },
+      {
+        "id": "AC2",
+        "text": "An expired or unknown coupon shows the message 'Invalid coupon' and the total does not change."
+      },
+      {
+        "id": "AC3",
+        "text": "A coupon can only be applied when the subtotal is $50.00 or more."
+      },
+      {
+        "id": "AC4",
+        "text": "Only one coupon per order. Applying a new coupon replaces the previous one."
+      },
+      {
+        "id": "AC5",
+        "text": "The customer can remove the coupon before paying and the total goes back to the original value."
+      }
+    ],
+    "notes": "The discount does not apply to shipping."
+  },
+  "expected": {
+    "required_types": [
+      "positive",
+      "negative",
+      "boundary"
+    ],
+    "must_include": [
+      {
+        "topic": "subtotal exactly on the minimum",
+        "any_of": [
+          "$50.00",
+          "exactly $50"
+        ]
+      },
+      {
+        "topic": "subtotal just below the minimum",
+        "any_of": [
+          "$49.99"
+        ]
+      },
+      {
+        "topic": "second coupon replaces the first",
+        "any_of": [
+          "replace"
+        ]
+      }
+    ]
+  }
+}
