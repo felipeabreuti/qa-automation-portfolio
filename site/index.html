@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Felipe Abreu | QA Automation</title>
+  <meta name="description" content="Senior QA engineer. Test automation for API, web, mobile and load, running on CI.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top">Felipe Abreu</a>
+    <nav>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#stack" data-i18n="nav.stack">Stack</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+      <button id="lang-toggle" type="button" aria-label="Mudar idioma para português">PT</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow" data-i18n="hero.eyebrow">Senior QA Engineer</p>
+      <h1 data-i18n="hero.title">Test automation that runs on every push.</h1>
+      <p class="lead" data-i18n="hero.lead">I build and maintain automated test suites for APIs, web, mobile apps and load, with reports you can open and CI pipelines that catch regressions early.</p>
+      <div class="actions">
+        <a class="btn primary" href="#projects" data-i18n="hero.cta">See the projects</a>
+        <a class="btn" href="https://github.com/felipeabreuti/qa-automation-portfolio" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </section>
+
+    <section id="projects">
+      <h2 data-i18n="projects.title">Projects</h2>
+      <div class="grid">
+        <article class="card">
+          <span class="tag">API</span>
+          <h3>ServeRest</h3>
+          <p class="tools">Java 17 · REST Assured · JUnit · Allure</p>
+          <p data-i18n="projects.api">13 tests covering login, users and products. Every create, update and delete is checked with a follow-up GET, and full response bodies are compared so an extra field also fails the test.</p>
+          <div class="links">
+            <a href="reports/api/index.html" target="_blank" rel="noopener" data-i18n="links.report">Report</a>
+            <a href="https://github.com/felipeabreuti/qa-automation-portfolio/tree/main/tests-api" target="_blank" rel="noopener" data-i18n="links.code">Code</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="tag">Web E2E</span>
+          <h3>SauceDemo</h3>
+          <p class="tools">Playwright · TypeScript · Page Objects</p>
+          <p data-i18n="projects.e2e">8 tests for login and checkout, fully parallel. A slow user proves the suite relies on Playwright's auto-wait, not sleeps. Screenshots on every test, traces on failure.</p>
+          <div class="links">
+            <a href="reports/e2e/index.html" target="_blank" rel="noopener" data-i18n="links.report">Report</a>
+            <a href="https://github.com/felipeabreuti/qa-automation-portfolio/tree/main/tests-e2e" target="_blank" rel="noopener" data-i18n="links.code">Code</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="tag">Mobile</span>
+          <h3>Swag Labs Android</h3>
+          <p class="tools">Appium · Python · pytest · BrowserStack</p>
+          <p data-i18n="projects.app">Login and checkout on a real Pixel 8 device in the cloud. Each step is logged to the session timeline and the result is reported back to BrowserStack.</p>
+          <div class="links">
+            <a href="https://github.com/felipeabreuti/qa-automation-portfolio/tree/main/tests-app" target="_blank" rel="noopener" data-i18n="links.code">Code</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="tag" data-i18n="projects.loadTag">Load</span>
+          <h3>QuickPizza</h3>
+          <p class="tools">k6 · JavaScript</p>
+          <p data-i18n="projects.load">100 virtual users for 5 minutes: 12,460 requests, 0% errors, p95 of 256.9 ms. Thresholds were tuned close to the measured latency, per endpoint.</p>
+          <div class="links">
+            <a href="reports/load/summary-load.html" target="_blank" rel="noopener" data-i18n="links.report">Report</a>
+            <a href="https://github.com/felipeabreuti/qa-automation-portfolio/tree/main/tests-load" target="_blank" rel="noopener" data-i18n="links.code">Code</a>
+          </div>
+        </article>
+      </div>
+      <p class="note" data-i18n="projects.ci">All suites run on GitHub Actions. The mobile job runs on pull requests and on demand, since it uses BrowserStack minutes.</p>
+    </section>
+
+    <section id="stack">
+      <h2 data-i18n="stack.title">Stack</h2>
+      <ul class="chips">
+        <li>REST Assured</li>
+        <li>Playwright</li>
+        <li>Appium</li>
+        <li>k6</li>
+        <li>Java</li>
+        <li>TypeScript</li>
+        <li>Python</li>
+        <li>pytest</li>
+        <li>JUnit</li>
+        <li>Allure</li>
+        <li>GitHub Actions</li>
+        <li>BrowserStack</li>
+      </ul>
+    </section>
+
+    <section id="contact">
+      <h2 data-i18n="contact.title">Contact</h2>
+      <p data-i18n="contact.text">Open to freelance and remote projects in test automation.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/felipeabreuti" target="_blank" rel="noopener">GitHub</a>
+        <!-- TODO: add LinkedIn and email -->
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year">2027</span> Felipe Abreu</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
