@@ -1,0 +1,5 @@
+{
+  "buildCommand": "sh site/build.sh",
+  "outputDirectory": "public",
+  "cleanUrls": true
+}
