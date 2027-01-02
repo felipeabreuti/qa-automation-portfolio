@@ -1,65 +1,67 @@
-# Testes de API — ServeRest
+# API Tests — ServeRest
 
-Testes da API pública [serverest.dev](https://serverest.dev) em Java 17 com REST Assured, JUnit 6 e Allure.
+**English** | [Português](README.pt-BR.md)
 
-## Como rodar
+Tests for the public [serverest.dev](https://serverest.dev) API in Java 17 with REST Assured, JUnit 6 and Allure.
 
-O CI usa Temurin 17; localmente, precisa de JDK 17 ou superior. O Maven vem pelo wrapper.
+## How to run
+
+CI uses Temurin 17; locally you need JDK 17 or newer. Maven comes through the wrapper.
 
 ```bash
-./mvnw test              # roda os testes
-./mvnw allure:report     # gera evidence/index.html a partir da última execução
+./mvnw test              # runs the tests
+./mvnw allure:report     # builds evidence/index.html from the last run
 ```
 
-No Windows, use `mvnw.cmd`. Para apontar para outro ambiente: `BASE_URL=http://localhost:3000 ./mvnw test`.
+On Windows, use `mvnw.cmd`. To point at another environment: `BASE_URL=http://localhost:3000 ./mvnw test`.
 
-## Última execução
+## Last run
 
-16/11/2026, local: 13 testes, 13 passaram com `./mvnw clean test`. O relatório está em [evidence/index.html](evidence/index.html) (arquivo único, abre direto no navegador). Cada teste tem o request e o response anexados.
+2026-11-16, local: 13 tests, 13 passed with `./mvnw clean test`. The report is in [evidence/index.html](evidence/index.html) (a single file that opens straight in the browser). Every test has its request and response attached.
 
-## O que está coberto
+## What is covered
 
-| Classe | Cenário | O que eu verifico |
+| Class | Scenario | What I check |
 |---|---|---|
-| `LoginTest` | login válido | 200, mensagem, token `Bearer` e nenhum campo a mais |
-| `LoginTest` | senha errada | 401 e corpo exato, sem `authorization` |
-| `LoginTest` | sem `password` | 400 de validação |
-| `UsuariosTest` | listar | 200 e `quantidade` igual ao tamanho da lista |
-| `UsuariosTest` | id inexistente | 400 `Usuário não encontrado` (a ServeRest não usa 404) |
-| `UsuariosTest` | criar | 201 e depois um GET devolvendo exatamente o que foi enviado |
-| `UsuariosTest` | email duplicado | 400 |
-| `UsuariosTest` | alterar | 200 e GET com o nome novo |
-| `UsuariosTest` | excluir | 200 e GET passando a dar 400 |
-| `ProdutosTest` | listar sem token | 200 (rota pública) |
-| `ProdutosTest` | criar sem token | 401 |
-| `ProdutosTest` | criar com usuário comum | 403 |
-| `ProdutosTest` | criar com admin | 201 e GET devolvendo o produto enviado |
+| `LoginTest` | valid login | 200, message, `Bearer` token and no extra fields |
+| `LoginTest` | wrong password | 401 and the exact body, with no `authorization` |
+| `LoginTest` | missing `password` | 400 validation error |
+| `UsuariosTest` | list | 200 and `quantidade` equal to the list size |
+| `UsuariosTest` | unknown id | 400 `Usuário não encontrado` (ServeRest does not use 404) |
+| `UsuariosTest` | create | 201, then a GET returning exactly what was sent |
+| `UsuariosTest` | duplicate email | 400 |
+| `UsuariosTest` | update | 200 and a GET with the new name |
+| `UsuariosTest` | delete | 200 and the GET starts returning 400 |
+| `ProdutosTest` | list without token | 200 (public route) |
+| `ProdutosTest` | create without token | 401 |
+| `ProdutosTest` | create as a regular user | 403 |
+| `ProdutosTest` | create as admin | 201 and a GET returning the product that was sent |
 
-## Estrutura
+## Structure
 
 ```
 tests-api/
 ├── pom.xml
 ├── mvnw, mvnw.cmd, .mvn/          # Maven Wrapper
-├── evidence/index.html            # relatório Allure da última execução
+├── evidence/index.html            # Allure report from the last run
 └── src/test/
     ├── java/io/github/felipeabreuti/api/
-    │   ├── data/                  # records dos payloads e TestData (massa)
-    │   ├── support/               # ApiSpec (spec comum) e Accounts (cadastro/login)
+    │   ├── data/                  # payload records and TestData (test data)
+    │   ├── support/               # ApiSpec (shared spec) and Accounts (sign-up/login)
     │   ├── LoginTest.java
     │   ├── UsuariosTest.java
     │   └── ProdutosTest.java
-    └── resources/junit-platform.properties   # execução paralela
+    └── resources/junit-platform.properties   # parallel execution
 ```
 
-## Por que ficou assim
+## Why it looks like this
 
-Usei REST Assured porque é o que mais aparece em times de QA com backend Java, e o given/when/then com os matchers do Hamcrest deixa o contrato legível no próprio teste. Como o E2E já é Playwright, também evitei repetir a mesma ferramenta nas duas suítes.
+I used REST Assured because it is what shows up most in QA teams working with Java backends, and given/when/then with Hamcrest matchers keeps the contract readable inside the test. Since the E2E suite is already Playwright, I also avoided repeating the same tool in both suites.
 
-Os testes conversam com um ambiente público e compartilhado, então todo email e nome de produto leva um sufixo aleatório com timestamp. O único dado fixo é o usuário `fulano@qa.com`, que a própria ServeRest mantém. Quando preciso de um admin, crio um na hora (`Accounts.newAdminBearerToken()`); não tem credencial guardada em lugar nenhum.
+The tests talk to a public, shared environment, so every email and product name gets a random suffix with a timestamp. The only fixed data is the `fulano@qa.com` user, which ServeRest itself keeps. When I need an admin, I create one on the spot (`Accounts.newAdminBearerToken()`); no credentials are stored anywhere.
 
-Para criação, alteração e exclusão eu não confio só na mensagem de sucesso: sempre faço um GET depois para ver se o efeito aconteceu. E comparo o corpo inteiro (`body("$", equalTo(...))`) sempre que dá, porque assim um campo a mais, como um token vazando num 401, também quebra o teste.
+For create, update and delete I don't trust the success message alone: I always do a GET afterwards to see that the change really happened. And I compare the whole body (`body("$", equalTo(...))`) whenever I can, so an extra field, like a token leaking in a 401, also breaks the test.
 
-Os dados de entrada ficam em `data/`; as mensagens e os status esperados ficam no teste, do lado da asserção, porque são justamente o que está sendo verificado.
+Input data lives in `data/`; expected messages and status codes stay in the test, next to the assertion, because they are exactly what is being checked.
 
-Os testes rodam em paralelo (4 threads). Isso só funciona porque nenhum teste depende de outro e a configuração do REST Assured fica numa `RequestSpecification` imutável, sem mexer no estado estático da biblioteca.
+The tests run in parallel (4 threads). That only works because no test depends on another and the REST Assured setup lives in an immutable `RequestSpecification`, without touching the library's static state.
