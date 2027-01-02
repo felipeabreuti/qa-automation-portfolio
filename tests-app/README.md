@@ -1,18 +1,20 @@
 # tests-app
 
-Testes mobile com Appium e pytest no [Swag Labs Mobile Sample App](https://github.com/saucelabs/sample-app-mobile) (Android), rodando no [BrowserStack App Automate](https://www.browserstack.com/app-automate).
+**English** | [Português](README.pt-BR.md)
 
-## Rodando
+Mobile tests with Appium and pytest on the [Swag Labs Mobile Sample App](https://github.com/saucelabs/sample-app-mobile) (Android), running on [BrowserStack App Automate](https://www.browserstack.com/app-automate).
 
-Precisa de Python 3.12 e de uma conta no BrowserStack com o APK enviado (App Management → Upload). O APK vem das [releases do sample-app-mobile](https://github.com/saucelabs/sample-app-mobile/releases) e não fica no repositório.
+## Running
 
-Copie `.env.example` para `.env` e preencha:
+You need Python 3.12 and a BrowserStack account with the APK uploaded (App Management → Upload). The APK comes from the [sample-app-mobile releases](https://github.com/saucelabs/sample-app-mobile/releases) and is not kept in the repository.
 
-| Variável | O que é |
+Copy `.env.example` to `.env` and fill in:
+
+| Variable | What it is |
 |---|---|
-| `BROWSERSTACK_USERNAME` | usuário da conta |
-| `BROWSERSTACK_ACCESS_KEY` | access key da conta |
-| `BROWSERSTACK_APP_URL` | o `bs://...` devolvido pelo upload |
+| `BROWSERSTACK_USERNAME` | account user name |
+| `BROWSERSTACK_ACCESS_KEY` | account access key |
+| `BROWSERSTACK_APP_URL` | the `bs://...` returned by the upload |
 
 ```bash
 python -m venv .venv
@@ -21,29 +23,30 @@ pip install -r requirements.txt
 pytest
 ```
 
-Se faltar alguma variável, a suíte para antes de abrir sessão no BrowserStack.
+If a variable is missing, the suite stops before opening a BrowserStack session.
 
-## Testes
+## Tests
 
-| Teste | O que verifica |
+| Test | What it checks |
 |---|---|
-| `test_login_valid_user_reaches_catalog` | `standard_user` chega na tela `PRODUCTS` |
-| `test_login_locked_out_user_shows_error` | `locked_out_user` vê a mensagem exata de bloqueio e continua no login |
-| `test_checkout_form_submission_completes_order` | badge do carrinho, item no carrinho, formulário, resumo e tela final com `THANK YOU FOR YOU ORDER` |
+| `test_login_valid_user_reaches_catalog` | `standard_user` reaches the `PRODUCTS` screen |
+| `test_login_locked_out_user_shows_error` | `locked_out_user` sees the exact lockout message and stays on the login screen |
+| `test_checkout_form_submission_completes_order` | cart badge, item in the cart, form, summary and final screen with `THANK YOU FOR YOU ORDER` |
 
-O "YOU ORDER" é o texto do próprio app.
+"YOU ORDER" is the app's own text.
 
-## Resultado
+## Result
 
-Última execução (16/11/2026): 3 testes, 3 passaram, no Google Pixel 8 com Android 14.
+Last run (2026-11-16): 3 tests, 3 passed, on a Google Pixel 8 with Android 14.
 
-- [report.html](evidence/report.html), com o log das etapas, screenshot da tela final e o link da sessão no BrowserStack (vídeo e logs do device)
+- [report.html](evidence/report.html), with the step log, a screenshot of the final screen and the link to the BrowserStack session (device video and logs)
 
-## Observações
+## Notes
 
-- No fim de cada teste o conftest manda `passed` ou `failed` para o BrowserStack. Sem isso toda sessão aparece como "Unmarked" no dashboard.
-- O log de cada etapa também vai como `annotate` para a timeline da sessão, então as etapas aparecem no relatório e no vídeo.
-- Um driver por teste, em série. O plano free do BrowserStack só libera uma sessão por vez.
-- As screens só devolvem estado e o `assert` fica no teste.
-- Os locators usam accessibility id (`test-<texto>`). O FINISH fica no fim de uma lista, então uso `UiScrollable` para chegar nele.
-- No CI o job roda em PR do próprio repositório ou manualmente. PR de fork não recebe os secrets.
+- At the end of each test the conftest sends `passed` or `failed` to BrowserStack. Without it every session shows up as "Unmarked" on the dashboard.
+- Each step log also goes as an `annotate` to the session timeline, so the steps show up in the report and in the video.
+- One driver per test, one at a time. The BrowserStack free plan only allows one session at once.
+- Screens only return state, and the `assert` stays in the test.
+- Locators use the accessibility id (`test-<text>`). FINISH sits at the end of a list, so I use `UiScrollable` to reach it.
+- In CI the job runs on pull requests from this repository or on demand. Pull requests from forks don't get the secrets.
+- CI uploads the APK from release 2.7.1 to BrowserStack on every run, because BrowserStack deletes apps uploaded more than 30 days ago. So CI only needs the `BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY` secrets; `BROWSERSTACK_APP_URL` is still used for local runs.
