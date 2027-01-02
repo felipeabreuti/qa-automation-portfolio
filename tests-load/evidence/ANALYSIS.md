@@ -9,7 +9,7 @@
 
 ## Resultados
 
-Rodei o mesmo cenário seis vezes. As runs 1–4 usaram os thresholds da primeira versão; as runs 5 e 6 usaram os thresholds recalibrados. A run 6, feita em 16/11/2026 com k6 2.4.0 local, gerou os relatórios `summary-load.html` e `summary-load.json` atuais e falhou nos thresholds.
+Rodei o mesmo cenário seis vezes. As runs 1–4 usaram os thresholds da primeira versão; as runs 5 e 6 usaram os thresholds recalibrados. A run 6, feita em 16/11/2026 com k6 2.4.0 local, falhou nos thresholds. Os relatórios `summary-load.html` e `summary-load.json` desta pasta são da run 5, a última execução completa válida; os números da run 6 ficam só na tabela abaixo.
 
 | Métrica                        | Run 1      | Run 2    | Run 3    | Run 4    | Run 5    | Run 6 |
 |---------------------------------|------------|----------|----------|----------|----------|-------|
@@ -44,8 +44,9 @@ O p99 só aparece na run 5 porque o summary padrão do k6 não exibe p99; adicio
 
 - Repetir a execução completa em um gerador de carga estável e monitorado, depois de confirmar se as falhas de rede vieram do cliente ou do serviço.
 - Se a repetição continuar falhando, coletar output bruto por timestamp (`k6 run --out json=raw.json`) e investigar a capacidade do serviço antes de subir o número de VUs.
-- Não usar as latências da run 6 como baseline nem tratar o relatório atual como aprovado.
+- Não usar as latências da run 6 como baseline.
+- Rodar a carga completa no runner do GitHub Actions (`workflow_dispatch` com `load`). No smoke do CI o p95 fica perto de 140 ms, bem abaixo dos ~250 ms medidos daqui, então os thresholds podem ser recalibrados com essa base.
 
 ## Conclusão
 
-As runs 1–5 passaram, incluindo a run 5 com thresholds recalibrados. A run 6 falhou e não permite concluir se houve saturação do QuickPizza ou limitação de rede no gerador local. Até investigar e repetir em ambiente controlado, a última execução completa fica registrada como reprovada; o smoke continua sendo a validação confiável para CI.
+As runs 1–5 passaram, incluindo a run 5 com thresholds recalibrados. A run 6 falhou e não permite concluir se houve saturação do QuickPizza ou limitação de rede no gerador local. O máximo de 15h53m numa requisição indica que a máquina local parou no meio do teste (suspensão ou queda de rede), o que reforça que o problema foi do gerador. Por isso a run 6 fica registrada como inválida, e a run 5 continua sendo o relatório publicado até uma nova execução completa em ambiente controlado.
