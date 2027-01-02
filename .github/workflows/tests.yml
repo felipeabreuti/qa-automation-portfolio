@@ -96,11 +96,26 @@ jobs:
       - name: Install dependencies
         run: cd tests-app && pip install -r requirements.txt
 
+      # O BrowserStack apaga apps enviados há mais de 30 dias; enviar a cada execução evita um bs:// vencido
+      - name: Upload app to BrowserStack
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          APK_URL: https://github.com/saucelabs/sample-app-mobile/releases/download/2.7.1/Android.SauceLabs.Mobile.Sample.app.2.7.1.apk
+        run: |
+          app_url=$(curl -sf -u "$BROWSERSTACK_USERNAME:$BROWSERSTACK_ACCESS_KEY" \
+            -X POST https://api-cloud.browserstack.com/app-automate/upload \
+            --form-string "url=$APK_URL" | jq -r '.app_url')
+          if [ -z "$app_url" ] || [ "$app_url" = "null" ]; then
+            echo "Upload do app no BrowserStack falhou" >&2
+            exit 1
+          fi
+          echo "BROWSERSTACK_APP_URL=$app_url" >> "$GITHUB_ENV"
+
       - name: Run mobile tests
         env:
           BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
           BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
-          BROWSERSTACK_APP_URL: ${{ secrets.BROWSERSTACK_APP_URL }}
         run: cd tests-app && pytest
 
       - name: Upload mobile report
