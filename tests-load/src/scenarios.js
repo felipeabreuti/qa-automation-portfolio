@@ -7,6 +7,31 @@ function thinkTime(minSeconds, maxSeconds) {
   sleep(minSeconds + Math.random() * (maxSeconds - minSeconds));
 }
 
+function jsonPath(response, path) {
+  if (response.status !== 200 || !response.body) {
+    return undefined;
+  }
+
+  try {
+    return response.json(path);
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+function hasPizzaName(response) {
+  return jsonPath(response, 'pizza.name') !== undefined;
+}
+
+// Sem avaliações o QuickPizza pode devolver "ratings": null; o campo ausente é que reprova
+function hasRatingsList(response) {
+  const ratings = jsonPath(response, 'ratings');
+  return ratings === null || Array.isArray(ratings);
+}
+
 const authHeaders = {
   headers: { 'Content-Type': 'application/json', 'Authorization': config.authHeader },
 };
@@ -28,7 +53,7 @@ export function userFlow() {
 
   check(recommendationRes, {
     'POST /api/pizza status 200': (r) => r.status === 200,
-    'POST /api/pizza retorna pizza': (r) => r.json('pizza.name') !== undefined,
+    'POST /api/pizza retorna pizza': hasPizzaName,
   });
 
   thinkTime(1, 3);
@@ -38,7 +63,7 @@ export function userFlow() {
 
   check(ratingsRes, {
     'GET /api/ratings status 200': (r) => r.status === 200,
-    'GET /api/ratings tem corpo': (r) => r.body && r.body.length > 0,
+    'GET /api/ratings retorna lista': hasRatingsList,
   });
 
   thinkTime(1, 3);

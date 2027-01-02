@@ -1,30 +1,32 @@
 # tests-load
 
-Teste de carga com k6 no [QuickPizza](https://quickpizza.grafana.com).
+**English** | [Português](README.pt-BR.md)
 
-Cada usuário virtual pede uma recomendação de pizza (`POST /api/pizza`) e depois lê as avaliações (`GET /api/ratings`), com 1 a 3 segundos de pausa entre as chamadas.
+Load test with k6 against [QuickPizza](https://quickpizza.grafana.com).
 
-## Rodando
+Each virtual user asks for a pizza recommendation (`POST /api/pizza`) and then reads the ratings (`GET /api/ratings`), with a 1 to 3 second pause between calls.
 
-Precisa do [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) (usei a 2.3.0).
+## Running
+
+You need [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/). CI uses version 2.3.0; the local run on 2026-11-16 used 2.4.0.
 
 ```bash
-k6 run load-test.js                    # 100 VUs por 5 min
-k6 run -e PROFILE=smoke load-test.js   # 5 VUs por ~35s
+k6 run load-test.js                    # 100 VUs for 5 min
+k6 run -e PROFILE=smoke load-test.js   # 5 VUs for ~35s
 ```
 
-O resultado fica em `evidence/summary-<perfil>.html`. Para trocar o alvo: `-e BASE_URL=...` e `-e AUTH_TOKEN=...`.
+The result goes to `evidence/summary-<profile>.html`. To change the target: `-e BASE_URL=...` and `-e AUTH_TOKEN=...`.
 
-## Perfis
+## Profiles
 
-| Perfil | Ramp-up | Estável | Ramp-down |
+| Profile | Ramp-up | Steady | Ramp-down |
 |---|---|---|---|
-| `smoke` | 10s até 5 VUs | 20s | 5s |
-| `load` | 30s até 100 VUs | 4m | 30s |
+| `smoke` | 10s up to 5 VUs | 20s | 5s |
+| `load` | 30s up to 100 VUs | 4m | 30s |
 
 ## Thresholds
 
-| Métrica | Limite |
+| Metric | Limit |
 |---|---|
 | `http_req_failed` | < 1% |
 | `http_req_duration` | p95 < 400 ms, p99 < 800 ms |
@@ -32,16 +34,21 @@ O resultado fica em `evidence/summary-<perfil>.html`. Para trocar o alvo: `-e BA
 | `ratings_duration` | p95 < 250 ms |
 | `checks` | > 99% |
 
-## Resultado
+## Last valid full run
 
-Última execução completa (06/10/2026): 12.460 requisições, 0% de erro, p95 de 256,9 ms. Passou em todos os thresholds.
+2026-10-06 (run 5): 12,460 requests, 0% errors, p95 of 256.9 ms. Passed every threshold.
 
-- [summary-load.html](evidence/summary-load.html)
-- [ANALYSIS.md](evidence/ANALYSIS.md), com a comparação das cinco execuções
+- [summary-load.html](evidence/summary-load.html), run 5 report
+- [ANALYSIS.md](evidence/ANALYSIS.md) (in Portuguese), comparing the six runs
 
-## Observações
+A local run on 2026-11-16 (run 6) failed with 59% connection errors and one request lasting 15h53m, a sign that the machine generating the load stopped halfway. It is recorded in ANALYSIS.md as invalid and does not replace run 5.
 
-- Comecei com p95 < 800 ms, mas o sistema responde em ~250 ms. Com essa folga a latência podia dobrar sem o teste falhar, então baixei os limites para perto do medido e coloquei um por endpoint.
-- No CI roda só o smoke. O completo leva 5 minutos contra um ambiente público, então fica manual (`workflow_dispatch`).
-- A pausa entre as chamadas é aleatória para os VUs não ficarem sincronizados.
-- O reporter HTML está fixado na versão 3.0.4.
+Last smoke run (2026-11-16, k6 2.4.0): 32 iterations, 64 requests, 0% failures, 100% checks and p95 of 256.8 ms. [Smoke report](evidence/summary-smoke.html).
+
+## Notes
+
+- I started with p95 < 800 ms, but the system answers in ~250 ms. With that much headroom latency could double without the test failing, so I lowered the limits close to what was measured and added one per endpoint.
+- CI runs only the smoke profile. The full run takes 5 minutes against a public environment and can overload the service, so it stays manual (`workflow_dispatch`).
+- Body checks only parse JSON when the response is HTTP 200 and has a body. Responses with no body or invalid JSON fail the check without a secondary error in the test. For the ratings GET I check that `ratings` is a list, not just that some body came back.
+- The pause between calls is random so the VUs don't get in sync.
+- The HTML reporter is pinned to version 3.0.4.

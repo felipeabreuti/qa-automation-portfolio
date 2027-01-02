@@ -1,12 +1,14 @@
-# Testes E2E — SauceDemo
+# E2E Tests — SauceDemo
 
-Testes web do [SauceDemo](https://www.saucedemo.com) com Playwright + TypeScript, em Chromium.
+**English** | [Português](README.pt-BR.md)
 
-## Pré-requisitos
+Web tests for [SauceDemo](https://www.saucedemo.com) with Playwright + TypeScript, on Chromium.
 
-Node.js 24, a mesma versão usada no CI. O Playwright exige Node.js 20 ou superior.
+## Prerequisites
 
-## Execução
+Node.js 24, the same version used in CI. Playwright needs Node.js 20 or newer.
+
+## Running
 
 ```bash
 cd tests-e2e
@@ -15,49 +17,49 @@ npx playwright install chromium
 npm test
 ```
 
-Para ver o browser: `npm run test:headed`. Para abrir o relatório: `npm run test:report`.
+To watch the browser: `npm run test:headed`. To open the report: `npm run test:report`.
 
-## Última execução
+## Last run
 
-15/11/2026, local: 8 testes, 8 passaram. O relatório fica em [evidence/](evidence/index.html), com um screenshot da tela final de cada teste. Quando um teste falha, o trace completo também vai para o relatório.
+2026-11-16, local: 8 tests, 8 passed. The report is in [evidence/](evidence/index.html), with a screenshot of the final screen of every test. When a test fails, the full trace also goes into the report.
 
-## O que está coberto
+## What is covered
 
-| Spec | Cenário | O que eu verifico |
+| Spec | Scenario | What I check |
 |---|---|---|
-| `login.spec.ts` | `standard_user` | URL `/inventory.html` e título `Products` |
-| `login.spec.ts` | `performance_glitch_user` | chega na inventory apesar do login lento (~5s); o tempo medido vai como anotação no relatório |
-| `login.spec.ts` | `locked_out_user` | mensagem exata de bloqueio e continua na tela de login |
-| `login.spec.ts` | senha errada | mensagem exata e continua na tela de login |
-| `checkout.spec.ts` | carrinho → formulário | URL, título e campos do formulário |
-| `checkout.spec.ts` | formulário sem nome | `Error: First Name is required` e não sai da etapa 1 |
-| `checkout.spec.ts` | compra completa | resumo com 1 item e `Item total: $29.99`, depois `Thank you for your order!` |
-| `checkout.spec.ts` | compra completa com `performance_glitch_user` | o mesmo fluxo, com a aplicação lenta |
+| `login.spec.ts` | `standard_user` | URL `/inventory.html` and title `Products` |
+| `login.spec.ts` | `performance_glitch_user` | reaches the inventory despite the slow login (~5s); the measured time goes into the report as an annotation |
+| `login.spec.ts` | `locked_out_user` | exact lockout message and stays on the login screen |
+| `login.spec.ts` | wrong password | exact message and stays on the login screen |
+| `checkout.spec.ts` | cart → form | URL, title and form fields |
+| `checkout.spec.ts` | form without first name | `Error: First Name is required` and does not leave step 1 |
+| `checkout.spec.ts` | full purchase | summary with 1 item and `Item total: $29.99`, then `Thank you for your order!` |
+| `checkout.spec.ts` | full purchase with `performance_glitch_user` | the same flow, with the app running slow |
 
-Os testes de checkout partem de um carrinho com 1 item (badge e carrinho conferidos no `beforeEach`).
+The checkout tests start from a cart with 1 item (badge and cart checked in `beforeEach`).
 
-## Estrutura
+## Structure
 
 ```
 tests-e2e/
 ├── playwright.config.ts
-├── evidence/                # relatório HTML da última execução
+├── evidence/                # HTML report from the last run
 ├── src/
-│   ├── data/                # usuários e dados do formulário
-│   ├── fixtures/            # entrega os Page Objects prontos para cada teste
-│   ├── locators/            # só seletores, um arquivo por página
+│   ├── data/                # users and form data
+│   ├── fixtures/            # hands ready Page Objects to each test
+│   ├── locators/            # selectors only, one file per page
 │   └── pages/               # LoginPage, InventoryPage, CartPage, CheckoutPage
 └── tests/
     ├── login.spec.ts
     └── checkout.spec.ts
 ```
 
-## Por que ficou assim
+## Why it looks like this
 
-Separei seletores, páginas e testes em três pastas. Quando o SauceDemo mudar um id, eu altero um arquivo de `locators/` e nenhum teste. Os Page Objects chegam aos testes por fixture, cada um num `BrowserContext` próprio, e por isso a suíte roda com `fullyParallel` sem um teste interferir no outro.
+I split selectors, pages and tests into three folders. When SauceDemo changes an id, I change one file in `locators/` and no test. The Page Objects reach the tests through a fixture, each one in its own `BrowserContext`, so the suite runs with `fullyParallel` without one test getting in another's way.
 
-O `performance_glitch_user` foi escolhido de propósito: o login dele demora uns 5 segundos. Esse teste existe para provar que a suíte não depende de `waitForTimeout` nem de sleep. Quem segura a espera é o auto-wait do Playwright, com o limite do `expect` (10s) configurado em um lugar só.
+`performance_glitch_user` was picked on purpose: its login takes about 5 seconds. That test exists to prove the suite does not depend on `waitForTimeout` or sleeps. Playwright's auto-wait holds the wait, with the `expect` limit (10s) set in a single place.
 
-Nas mensagens de erro eu comparo o texto exato, não só se o elemento está visível. Um erro genérico no lugar do esperado tem que quebrar o teste.
+For error messages I compare the exact text, not just whether the element is visible. A generic error in place of the expected one has to break the test.
 
-Deixei o trace só para falhas (`retain-on-failure`). Com trace em todos os testes o relatório passava de 6 MB e mudava a cada execução, o que não faz sentido para algo versionado. Os screenshots continuam em todos os testes.
+I keep traces only for failures (`retain-on-failure`). With traces on every test the report went over 6 MB and changed on every run, which makes no sense for something under version control. Screenshots stay on for every test.
